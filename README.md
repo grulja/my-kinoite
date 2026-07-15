@@ -73,12 +73,32 @@ Stages the newly built image for the next boot. Reboot to apply.
 
 ## Typical update cycle
 
+When the kernel version hasn't changed:
+
 ```bash
-just build-kmod   # only if kernel or NVIDIA driver changed
 just build
 just upgrade
 # reboot
 ```
+
+When a new kernel is available (two-reboot process):
+
+```bash
+# 1. Build and apply the image with the new kernel (without kmod)
+just build
+just upgrade
+# reboot — now running the new kernel
+
+# 2. Build the kmod for the new kernel and rebuild the image
+just build-kmod
+just build
+just upgrade
+# reboot — now running the full image with signed NVIDIA kmod
+```
+
+The kmod must be built on the running kernel, so when the kernel changes,
+the first reboot gets you on the new kernel, and the second applies the
+image with the matching signed kmod.
 
 ## Cleanup
 

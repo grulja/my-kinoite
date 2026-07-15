@@ -30,7 +30,9 @@ mkdir -p /etc/flatpak/remotes.d/
 curl --retry 3 -Lo /etc/flatpak/remotes.d/flathub.flatpakrepo https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # Override Fedora's Flatpak service with one that sets up Flathub on first boot
-mv -f /usr/lib/systemd/system/flatpak-add-flathub-repos.service /usr/lib/systemd/system/flatpak-add-fedora-repos.service
+if [ -f /usr/lib/systemd/system/flatpak-add-flathub-repos.service ]; then
+    mv -f /usr/lib/systemd/system/flatpak-add-flathub-repos.service /usr/lib/systemd/system/flatpak-add-fedora-repos.service
+fi
 
 # Add Google Chrome repo
 dnf5 install -y fedora-workstation-repositories

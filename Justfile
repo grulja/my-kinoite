@@ -1,4 +1,5 @@
 set unstable := true
+set lists := true
 
 image_name := "my-kinoite"
 fedora_version := "44"
@@ -24,11 +25,8 @@ build-kmod:
 build:
     #!/usr/bin/bash
     set -eou pipefail
-    if [[ -z "$(ls {{ justfile_dir() }}/kmod-output/*.rpm 2>/dev/null)" ]]; then
-        echo "kmod-output/ has no RPMs — run 'just build-kmod' first"
-        exit 1
-    fi
     sudo {{ PODMAN }} build \
+        --no-cache \
         --pull=newer \
         --cap-add=AUDIT_WRITE \
         --build-arg IMAGE_NAME={{ image_name }} \
