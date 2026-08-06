@@ -34,18 +34,46 @@ if [ -f /usr/lib/systemd/system/flatpak-add-flathub-repos.service ]; then
     mv -f /usr/lib/systemd/system/flatpak-add-flathub-repos.service /usr/lib/systemd/system/flatpak-add-fedora-repos.service
 fi
 
-# Add Google Chrome repo
-dnf5 install -y fedora-workstation-repositories
-dnf5 config-manager setopt google-chrome.enabled=1
-
 # Ensure /opt is a real directory (ostree has it as a symlink to /var/opt)
 if [ -L /opt ]; then
     rm /opt
     mkdir -p /opt
 fi
 
-# Install packages from packages.json
+# Install packages from packages.json (includes exclude list which removes
+# fedora-third-party and cascades to fedora-workstation-repositories)
 /ctx/packages.sh
+
+# Add third-party repos AFTER packages.sh — the exclude list removes
+# fedora-third-party which cascades to fedora-workstation-repositories
+# and its %postun cleans up repo files
+
+# Google Chrome repo
+cat > /etc/yum.repos.d/google-chrome.repo << 'REPO'
+[google-chrome]
+name=google-chrome
+baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
+enabled=1
+gpgcheck=1
+gpgkey=https://dl.google.com/linux/linux_signing_key.pub
+REPO
+
+# NetBird repo
+cat > /etc/yum.repos.d/netbird.repo << 'REPO'
+[NetBird]
+name=NetBird
+baseurl=https://pkgs.netbird.io/yum/
+enabled=1
+gpgcheck=1
+gpgkey=https://pkgs.netbird.io/yum/repodata/repomd.xml.key
+repo_gpgcheck=1
+REPO
+
+# Install packages with problematic %post scriptlets separately
+# Chrome: %post tries to import GPG key (rpm db lock)
+# NetBird: %post tries to start systemd service
+# Both fail non-critically in container builds
+dnf5 install -y google-chrome-stable netbird netbird-ui || true
 
 # use CoreOS' generator for emergency/rescue boot
 # see detail: https://github.com/ublue-os/main/issues/653
