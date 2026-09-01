@@ -4,6 +4,12 @@ set -ouex pipefail
 
 : "${KMOD_PATH:=/ctx/kmod-output}"
 
+# Skip entirely if negativo17 nvidia repo isn't available for this release
+if ! curl -sf "https://negativo17.org/repos/nvidia/fedora-$(rpm -E %fedora)/x86_64/repodata/repomd.xml" -o /dev/null 2>/dev/null; then
+    echo "WARNING: negativo17 nvidia repo not available for Fedora $(rpm -E %fedora) — skipping NVIDIA install"
+    exit 0
+fi
+
 # Add negativo17 nvidia repo
 dnf5 config-manager addrepo --overwrite \
     --from-repofile="https://negativo17.org/repos/fedora-nvidia.repo" 2>/dev/null || true

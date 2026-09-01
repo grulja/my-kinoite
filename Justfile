@@ -2,7 +2,7 @@ set unstable := true
 set lists := true
 
 image_name := "my-kinoite"
-fedora_version := "44"
+fedora_version := "45"
 base_image := "quay.io/fedora-ostree-desktops/kinoite"
 
 [private]

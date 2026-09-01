@@ -1,5 +1,5 @@
 ARG BASE_IMAGE="quay.io/fedora-ostree-desktops/kinoite"
-ARG FEDORA_MAJOR_VERSION="44"
+ARG FEDORA_MAJOR_VERSION="45"
 
 FROM scratch AS ctx
 COPY /sys_files /sys_files
@@ -10,7 +10,7 @@ COPY kmod-output /kmod-output
 FROM ${BASE_IMAGE}:${FEDORA_MAJOR_VERSION}
 
 ARG IMAGE_NAME="kinoite"
-ARG FEDORA_MAJOR_VERSION="44"
+ARG FEDORA_MAJOR_VERSION="45"
 
 RUN --mount=type=bind,from=ctx,src=/,dst=/ctx \
     --mount=type=cache,target=/var/cache \

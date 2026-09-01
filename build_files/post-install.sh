@@ -8,6 +8,9 @@ dnf5 versionlock clear
 # Enable Update Timers
 systemctl enable rpm-ostreed-automatic.timer
 
+# TEMPORARY: Power off NVIDIA dGPU when no driver is available (F45, no negativo17 yet)
+systemctl enable nvidia-gpu-poweroff.service 2>/dev/null || true
+
 # Fix cjk fonts
 ln -s "/usr/share/fonts/google-noto-sans-cjk-fonts" "/usr/share/fonts/noto-cjk"
 
